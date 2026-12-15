@@ -1,64 +1,81 @@
-# PDF 拖入翻译 · 保真双语论文工具
+# Drop-to-Translate · Layout-Preserving Bilingual Papers
 
-把 PDF（或一整个文件夹的 PDF）拖到桌面图标上，自动在原文件旁边生成 `<文件名>-bilingual.pdf`：**原排版一动不动，只在每个正文段落下方加一段浅灰底中文译文**。字体、字号、双栏/单栏、公式、图片、引用编号、参考文献全部原样保留。
+Drag a PDF — or an entire folder of PDFs — onto a desktop icon and get `<name>-bilingual.pdf` next to the original: **the original layout stays untouched, with a light-gray Chinese translation inserted under each body paragraph**. Fonts, type sizes, single/two-column layout, equations, figures, citation numbers and references are preserved verbatim.
 
-这套东西原本散落在桌面和 `pdf2zh-demo` 开发目录里（原工程 1.5 GB）。本仓库是整理后的完整工程：桌面入口、编排层、全部核心源码、图标、版式经验库、验收样例与安装说明，共 30 个文件；虚拟环境、输出成品、缓存与历史备份不入库。详见 `docs/MANIFEST.md`。
+This repository is the cleaned-up, reproducible version of a tool that used to live on the desktop and in a 1.5 GB development directory. It contains the desktop entry points, the orchestration layer, all core source files, the icon, a layout case library, sample reports, a full translated demo paper and installation instructions — 33 files in total. Virtual environments, generated output, caches and historical backups are excluded; see `docs/MANIFEST.md`.
+
+[中文说明](README.zh-CN.md) · [MIT license](LICENSE) · [Work log](docs/WORKLOG.md)
 
 ---
 
-## 一、桌面两个入口是什么关系
+## Demo: one paper, translated end to end
+
+*Attention Is All You Need* (Vaswani et al., 2017), 23 pages, produced by the fidelity layout:
+
+- [Download the bilingual PDF](samples/Attention-Is-All-You-Need-bilingual-demo.pdf) (2.2 MB)
+- [Acceptance report](samples/Attention-Is-All-You-Need-%E5%8F%8C%E8%AF%AD%E5%AF%B9%E7%85%A7-%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A.md)
+- Two more QA / final-check reports from other papers live in `samples/`
+
+![First page of the bilingual output](samples/Attention-Is-All-You-Need-bilingual-preview.png)
+
+> The paper text inside the demo belongs to its original authors. The MIT license covers the code in this repository, **not** the paper. The PDF is included only to demonstrate the output format.
+
+---
+
+## 1. How the two desktop entry points fit together
 
 ```
-桌面「PDF拖入翻译.lnk」
-   └─ cmd.exe /c  <引擎目录>\drop_translate.bat    （工作目录=引擎目录）
-        ├─ 把自身所在目录写进 %LOCALAPPDATA%\pdf2zh-engine.txt（注册引擎）
+Desktop "PDF拖入翻译.lnk"
+   └─ cmd.exe /c  <engine-dir>\drop_translate.bat   (working dir = engine dir)
+        ├─ writes its own directory to %LOCALAPPDATA%\pdf2zh-engine.txt
         └─ venv313\Scripts\python.exe drop_translate.py %*
 
-桌面「论文拖入翻译.bat」  ← 另一个轻量中转入口
-   └─ 读 %LOCALAPPDATA%\pdf2zh-engine.txt 得到引擎目录
-        └─ call <引擎目录>\drop_translate.bat %*
+Desktop "论文拖入翻译.bat"   ← a lighter relay entry point
+   └─ reads %LOCALAPPDATA%\pdf2zh-engine.txt to find the engine directory
+        └─ call <engine-dir>\drop_translate.bat %*
 ```
 
-设计要点（都是踩过坑之后定下来的）：
+Design decisions, each made after hitting the corresponding problem:
 
-- **引擎位置靠注册文件传递**，而不是写死在桌面脚本里：整个 `pdf2zh-demo` 目录搬到哪都不用改桌面入口。
-- 中转 `.bat` 会剥离注册文件可能带的 UTF-8 BOM 和尾部空格，否则路径会失效。
-- 参数用 `%*` 原样转发给 Python，路径拼接全在 Python 里做，避开 cmd 的引号、尾部反斜杠和代码页问题。
-- `.lnk` 不手写二进制，而是由 `make_shortcuts.py` 以系统自带的「命令提示符」快捷方式为模板克隆改写（纯 Python + pylnk3，不调用 COM），并读回校验参数/图标/工作目录。实测从零拼出的 lnk 系统 Shell 打不开。
+- **The engine location is passed through a registration file**, not hard-coded into the desktop script. The whole engine directory can be moved without touching the entry points.
+- The relay `.bat` strips a possible UTF-8 BOM and trailing spaces from the registration file, otherwise the path breaks.
+- Arguments are forwarded verbatim with `%*`; all path joining happens in Python, avoiding cmd quoting, trailing-backslash and code-page issues.
+- The `.lnk` is not assembled by hand. `make_shortcuts.py` clones and rewrites the system's built-in "Command Prompt" shortcut (pure Python + pylnk3, no COM), then reads it back to verify arguments, icon and working directory. Hand-built lnk files did not open in the Windows Shell.
 
-> 桌面上的 `.lnk` 含本机绝对路径，**不适合入库**；仓库里提供生成脚本，安装时按当前机器重新生成。
+> Desktop `.lnk` files contain machine-specific absolute paths and are **not** committed. The generator recreates them at install time on the current machine.
 
 ---
 
-## 二、目录结构
+## 2. Repository layout
 
-| 路径 | 作用 |
+| Path | Purpose |
 |---|---|
-| `drop_translate.bat` / `drop_translate.py` | 拖放入口：收集 PDF / 文件夹、去重、跳过已生成的 `-bilingual.pdf`、逐个调用编排层、自动打开结果 |
-| `translate_paper.py` | 普适一键工作流编排（保真排版 → AI 质检 → 重建 → 成品验收 → 成品自查） |
-| `make_fidelity.py` | 核心引擎：矢量复制原文块、整块裁图、按栏位推进、段下加灰底译文 |
-| `quality_gate.py` | L1 本地守恒检查 + L2 AI 语义复核 + L3 修正回写精译缓存 + L4 报告 |
-| `final_check.py` | 成品 PDF 七项硬验收（覆盖/守恒/公式/图片/排版/版面流/报告） |
-| `self_review.py` | 内容层自查，挑「碎片化译文、断句、混排」这类验收抓不到的问题 |
-| `layout_ai.py` | 版面角色判定：本地铁律定死大部分，看不懂的才送大模型 |
-| `make_doc2x_style.py` | 可插拔翻译后端与学术术语表、公式/引用/URL 占位保护、翻译缓存 |
-| `make_shortcuts.py` | 生成桌面 /「发送到」快捷方式，带自检和 `--install` |
-| `desktop/论文拖入翻译.bat` | 桌面中转入口原文（建议复制到桌面） |
-| `ai-config.json` | 大模型档配置模板（**不含任何密钥**） |
-| `docs/paper-layout-cases.md` | 版式情况库：六大模板家族、结构性情形清单、验收口径、缺口优先级 |
-| `docs/WORKLOG.md` | 项目做过的工作整理（按开发线索梳理） |
-| `docs/MANIFEST.md` | 完整文件清单与排除项说明 |
-| `LICENSE` | MIT 开源许可证 |
-| `samples/` | 三份真实产出的验收 / 质检报告样例 |
+| `drop_translate.bat` / `drop_translate.py` | Drag-and-drop entry: collect PDFs / folders, deduplicate, skip existing `-bilingual.pdf`, call the orchestrator per file, open the results |
+| `translate_paper.py` | General one-shot workflow orchestration (fidelity layout → AI QA → rebuild → acceptance → self-review) |
+| `make_fidelity.py` | Core engine: vector-copy original blocks, crop figure regions, column-aware progression, gray-background translation under paragraphs |
+| `quality_gate.py` | L1 local conservation checks + L2 AI semantic review + L3 correction write-back to the premium cache + L4 report |
+| `final_check.py` | Seven hard acceptance checks on the finished PDF |
+| `self_review.py` | Content-level review: fragmented translations, broken sentences, mixed layout |
+| `layout_ai.py` | Layout role classification: local rules decide most blocks, only ambiguous ones go to the LLM |
+| `make_doc2x_style.py` | Pluggable translation backends, academic glossary, placeholder protection for formulas/citations/URLs, translation cache |
+| `make_shortcuts.py` | Generates desktop / "Send to" shortcuts, with self-check and `--install` |
+| `desktop/论文拖入翻译.bat` | Verbatim desktop relay script (copy to the desktop) |
+| `ai-config.json` | LLM profile template (**contains no keys**) |
+| `setup.bat` | One-click Windows setup |
+| `docs/paper-layout-cases.md` | Layout case library: six template families, structural cases, acceptance criteria, gap priorities |
+| `docs/WORKLOG.md` | What was done on the project, organised by development thread |
+| `docs/MANIFEST.md` | Full file manifest and exclusion notes |
+| `LICENSE` | MIT license |
+| `samples/` | A complete translated demo paper, its first-page preview, and three real QA / acceptance reports |
 
-辅助工具：`audit_compare.py`（逐页体检）、`diff_review.py`（原文↔成品页映射 + 拼对照图）、`prefetch_translations.py`（预取译文落缓存）、`run_pdf2zh.py`（pdf2zh 底层 API 入口）、`make_sentence_bilingual.py`（逐句交错对照，另一套排版实验）。
+Supporting tools: `audit_compare.py` (per-page physical exam), `diff_review.py` (original ↔ output page mapping + side-by-side image), `prefetch_translations.py` (prefetch translations into the cache), `run_pdf2zh.py` (low-level pdf2zh API entry), `make_sentence_bilingual.py` (sentence-interleaved layout, an alternative experiment).
 
 ---
 
-## 三、安装（Windows）
+## 3. Installation (Windows)
 
-1. 装 Python 3.13，把本仓库 clone 到一个**不带空格、路径稳定**的目录。
-2. 双击 `setup.bat`（或手工执行下面几行）：
+1. Install Python 3.13 and clone this repository to a **stable path without spaces**.
+2. Double-click `setup.bat`, or run these lines manually:
 
 ```bat
 python -m venv venv313
@@ -66,58 +83,65 @@ venv313\Scripts\python.exe -m pip install -r requirements.txt
 venv313\Scripts\python.exe make_shortcuts.py --install
 ```
 
-3. `setup.bat` 还会：可选地从 `assets/pdf-translate.ico.base64` 还原图标（仓库里已有 `pdf-translate.ico` 本体，缺图标资产也能用系统默认图标）、把 `desktop/论文拖入翻译.bat` 复制到桌面、注册 `%LOCALAPPDATA%\pdf2zh-engine.txt`。
-4. 运行过一次 `drop_translate.bat` 后，两个桌面入口就都指向当前仓库目录了。
+3. `setup.bat` also optionally restores the icon from `assets/pdf-translate.ico.base64` (the `pdf-translate.ico` binary is already committed; if the icon is missing, the system default is used), copies `desktop/论文拖入翻译.bat` to the desktop, and registers `%LOCALAPPDATA%\pdf2zh-engine.txt`.
+4. After running `drop_translate.bat` once, both desktop entry points resolve to the current repository directory.
 
-**密钥（可选，但推荐）**：填 `ai-config.json` 里的 `PDF2ZH_LLM_KEY`，或设环境变量 `DEEPSEEK_API_KEY` / `PDF2ZH_LLM_KEY`。默认走 DeepSeek 官方端点 `https://api.deepseek.com/v1`、模型 `deepseek-chat`。代码也支持从 `~/.dsh/.credentials.yaml` 自动发现 Harness 里配置的 key；**这些凭据只在本机读取，绝不入库**。
+**API key (optional, recommended)**: set `PDF2ZH_LLM_KEY` in `ai-config.json`, or use the `DEEPSEEK_API_KEY` / `PDF2ZH_LLM_KEY` environment variable. The default endpoint is `https://api.deepseek.com/v1` with model `deepseek-chat`. The code can also auto-discover a key from `~/.dsh/.credentials.yaml` configured by Harness; **credentials are read locally at runtime only and never committed**.
 
-不配 key 也能跑本地流程，但译文质量会下降；`drop_translate.py` 目前锁定大模型档，其他档位传进去会被忽略并提示。
+The local pipeline still runs without a key, but translation quality drops. `drop_translate.py` is currently locked to the LLM profile; other profiles are ignored with a notice.
 
 ---
 
-## 四、用法
+## 4. Usage
 
-- **最常用**：把 1 个 PDF、多个 PDF，或整个文件夹拖到桌面「PDF拖入翻译」图标上。
-- **右键**：PDF → 发送到 → 逐句双语翻译（由 `make_shortcuts.py --install` 生成）。
-- **命令行**：
+- **Most common**: drag one PDF, several PDFs, or a whole folder onto the desktop "PDF拖入翻译" icon.
+- **Context menu**: PDF → Send to → 逐句双语翻译 (created by `make_shortcuts.py --install`).
+- **Command line**:
 
 ```bat
-venv313\Scripts\python.exe translate_paper.py 论文.pdf --label bilingual
-venv313\Scripts\python.exe translate_paper.py 论文.pdf --no-ai --preview-only
-venv313\Scripts\python.exe final_check.py 原文.pdf 成品.pdf --outdir output --thumbs
+venv313\Scripts\python.exe translate_paper.py paper.pdf --label bilingual
+venv313\Scripts\python.exe translate_paper.py paper.pdf --no-ai --preview-only
+venv313\Scripts\python.exe final_check.py original.pdf output.pdf --outdir output --thumbs
 ```
 
-结果落在原 PDF 旁边：`<文件名>-bilingual.pdf`，同时产出首页预览、qa-report、final-check 报告、self-review 清单与逐页缩略图。**验收不通过时成品会被改名成 `*-FAILED.pdf`，不会冒充成功成果**。
+Results land next to the original PDF as `<name>-bilingual.pdf`, together with a first-page preview, a qa-report, a final-check report, a self-review list and per-page thumbnails. **When acceptance fails, the output is renamed to `*-FAILED.pdf` so a bad result can never be mistaken for a good one.**
 
-可用环境变量：`PDF2ZH_PAGES`（默认 all）、`PDF2ZH_THREADS`（默认 3）、`PDF2ZH_LABEL`（默认 bilingual）、`PDF2ZH_ORDER`（默认 en-first）、`PDF2ZH_NO_OPEN`、`PDF2ZH_NO_HOLD`、`PDF2ZH_LLM_MODEL` / `PDF2ZH_LLM_BASE` / `PDF2ZH_LLM_CONCURRENCY`。
-
----
-
-## 五、工作流（为什么这么做）
-
-1. `make_fidelity.py`：PyMuPDF 解析版面 → 判定单/双栏与块角色 → 原文矢量复制、图区整块裁图 → 段下加灰底中文 → 生成初版。
-2. `quality_gate.py`：全量本地守恒检查（引用编号、数值单位、乱码、中文占比）+ 只把可疑块交大模型复核，修正经硬校验后写回精译缓存。
-3. 用修正后的缓存重建最终 PDF。
-4. `final_check.py` 七项成品验收；不通过则回到排版模块重建一次后复验，仍不通过就拒绝交付。
-5. `self_review.py` 把成品和原文摆在一起，挑译文碎片/断句/混排，产出清单供改代码用。
-
-验收口径与设计取舍详见 `docs/paper-layout-cases.md`。已知缺口（标题与译文分页、跨页续表、扫描件 OCR、行号、三栏）也列在那份文档里，没有隐藏。
+Environment variables: `PDF2ZH_PAGES` (default all), `PDF2ZH_THREADS` (default 3), `PDF2ZH_LABEL` (default bilingual), `PDF2ZH_ORDER` (default en-first), `PDF2ZH_NO_OPEN`, `PDF2ZH_NO_HOLD`, `PDF2ZH_LLM_MODEL` / `PDF2ZH_LLM_BASE` / `PDF2ZH_LLM_CONCURRENCY`.
 
 ---
 
-## 六、仓库里刻意不收的东西
+## 5. Workflow (and why)
 
-`venv313/`（虚拟环境）、`output/`（473 MB 成品 PDF 与缩略图）、`premium-cache.json` 等翻译缓存、`*.bak-*` 历史备份、样例 PDF / 对比 PNG、`vc_redist.x64.exe`、`pdf2zh-*.whl`、桌面 `.lnk`（含本机绝对路径）—— 全部由 `.gitignore` 排除。这些文件留在本地开发目录，不进版本库。
+1. `make_fidelity.py`: PyMuPDF layout parsing → single/two-column and block-role detection → vector-copy the original, crop figure regions → add gray-background Chinese under each paragraph → first draft.
+2. `quality_gate.py`: full local conservation checks (citation numbers, numeric values and units, mojibake, Chinese ratio) + LLM review only for suspicious blocks; corrections pass hard validation before being written back to the premium cache.
+3. Rebuild the final PDF from the corrected cache.
+4. `final_check.py` runs seven acceptance checks; on failure, rebuild once and re-check, and refuse delivery if it still fails.
+5. `self_review.py` places the output beside the original and flags fragmented translations, broken sentences and mixed layout for code improvements.
 
-图标 `pdf-translate.ico` 与其文本形式 `assets/pdf-translate.ico.base64` 都已入库；`make_shortcuts.py` 已改为图标可选，缺图标时快捷方式用系统默认图标。
-
-其余 30 个文件（含 `make_fidelity.py` 166 KB、`make_doc2x_style.py` 61 KB、`final_check.py` 34.6 KB 等大模块、`samples/` 与文档）全部在仓库里，`git clone` 后按第三节安装即可复现。
+Acceptance criteria and design trade-offs are in `docs/paper-layout-cases.md`. Known gaps (title/translation split across pages, cross-page tables, scanned PDF OCR, line numbers, three-column layouts) are listed there too, not hidden.
 
 ---
 
-## 七、隐私与许可
+## 6. What is deliberately excluded
 
-- 不含任何 API key、账号凭据、个人隐私文件；`ai-config.json` 只是空值模板。
-- 源码里读取本机 `~/.dsh/.credentials.yaml` 的逻辑属于「运行时发现凭据」，不携带凭据内容。
-- 本仓库代码以 **MIT 许可证**开源（见 `LICENSE`）：可自由使用、修改、商用，只需保留版权和许可声明，且不提供任何担保。
-- 第三方依赖各自遵循其原始许可。可选的 `pdf2zh` 未随仓库分发；若自行安装并启用相关辅助脚本，需另行遵守该项目自身的许可条款。
+`venv313/` (virtual environment), `output/` (473 MB of generated PDFs and thumbnails), `premium-cache.json` and other translation caches, `*.bak-*` historical backups, sample PDFs / comparison PNGs, `vc_redist.x64.exe`, `pdf2zh-*.whl` and desktop `.lnk` files (machine-specific absolute paths) are all excluded by `.gitignore` and remain in the local development directory.
+
+The icon `pdf-translate.ico` and its text form `assets/pdf-translate.ico.base64` are committed; `make_shortcuts.py` treats the icon as optional and falls back to the system default.
+
+The single exception to the PDF/PNG exclusion is the demo output under `samples/`, explicitly whitelisted in `.gitignore` so people can see a real result. Everything else — including the 166 KB `make_fidelity.py`, the 61 KB `make_doc2x_style.py`, the 34.6 KB `final_check.py`, `samples/` and the docs — is in the repository; `git clone` plus section 3 reproduces the setup.
+
+---
+
+## 7. Privacy and license
+
+- No API keys, account credentials or private files are included; `ai-config.json` is an empty-value template.
+- The logic that reads `~/.dsh/.credentials.yaml` is runtime credential discovery; no credential content is carried in the code.
+- Code in this repository is released under the **MIT license** (see `LICENSE`): free to use, modify and commercialise, as long as the copyright and license notice are kept; provided without warranty.
+- Third-party dependencies keep their original licenses. The optional `pdf2zh` package is not distributed here; if you install it to use the related helper scripts, comply with that project's own terms.
+- The demo PDF contains a third-party paper whose text belongs to its original authors; the MIT license does not apply to that paper.
+
+---
+
+## 8. Status
+
+Public since 2026-12-15, built and tested on Windows with Python 3.13. Issues and pull requests are welcome.

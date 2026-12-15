@@ -16,6 +16,10 @@ output/
 *.jpg
 *.jpeg
 
+# Exception: the single demo output shipped under samples/
+!samples/*.pdf
+!samples/*.png
+
 # 翻译缓存 / 精译缓存（体积大且含本机数据）
 premium-cache.json
 translation-cache*.json
