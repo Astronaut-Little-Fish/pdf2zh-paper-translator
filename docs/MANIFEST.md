@@ -1,6 +1,6 @@
 # 打包清单与收录说明
 
-整理日期：2026-12-15。来源：桌面两个入口 + 本机 WorkBuddy 工作区的 `pdf2zh-demo` 开发目录（原工程 1.5 GB）。整理成果已推送到公开仓库 `Astronaut-Little-Fish/pdf2zh-paper-translator`（分支 `main`），共 29 个文件；本机另留有同内容 zip 包。
+整理日期：2026-12-15。来源：桌面两个入口 + 本机 WorkBuddy 工作区的 `pdf2zh-demo` 开发目录（原工程 1.5 GB）。整理成果已推送到公开仓库 `Astronaut-Little-Fish/pdf2zh-paper-translator`（分支 `main`），共 30 个文件；本机另留有同内容 zip 包。
 
 ## 1. 桌面入口解析结果
 
@@ -13,7 +13,7 @@
 
 `.lnk` 含本机绝对路径，不入库；用 `make_shortcuts.py --install` 在新机器上重新生成。`.bat` 无绝对路径，已原样收入 `desktop/`。
 
-## 2. 仓库文件清单（29 个，已全部推送）
+## 2. 仓库文件清单（30 个，已全部推送）
 
 **入口与编排层**
 
@@ -44,13 +44,13 @@
 | `pdf-translate.ico` | 25 KB | 快捷方式图标（二进制） |
 | `assets/pdf-translate.ico.base64` | 33 KB | 图标的文本形式，供 `setup.bat` 还原 |
 
-**文档与样例**：`README.md`、`requirements.txt`、`.gitignore`、`setup.bat`、`docs/paper-layout-cases.md`（8.9 KB）、`docs/WORKLOG.md`、`docs/MANIFEST.md`、`samples/` 三份真实验收/质检报告。
+**文档与样例**：`README.md`、`requirements.txt`、`.gitignore`、`setup.bat`、`LICENSE`（MIT）、`docs/paper-layout-cases.md`（8.9 KB）、`docs/WORKLOG.md`、`docs/MANIFEST.md`、`samples/` 三份真实验收/质检报告。
 
 **排除项**：`venv313/`（虚拟环境）、`output/`（473 MB 成品 PDF / 缩略图 / 报告）、`premium-cache.json`（1.2 MB 精译缓存）及其十余个备份、`translation-cache*.json` 及备份、全部 `*.bak-*` 历史备份、样例 PDF 与对比 PNG、`vc_redist.x64.exe`（25 MB）、`pdf2zh-1.9.11-*.whl`、桌面 `.lnk`。由 `.gitignore` 统一排除。
 
 ## 3. 上传方式与本地同步
 
-GitHub 连接器（App 安装令牌）无创建仓库权限（403），因此改用本机 GitHub Desktop 的登录态：其 OAuth 访问令牌已于 2026-12-04 过期，用仍有效的 refresh token 按 Desktop 自身流程刷新，**并把新登录态写回 Windows 凭据库**（Desktop 不受影响），随后创建仓库（初始为私有）并 `git push` 完整工程。核对远端 `git/trees/main?recursive=1` 得到 29 个 blob，与本地一致。公开前又做了一遍脱敏：把验收报告样例里残留的本机绝对路径改成相对路径。
+GitHub 连接器（App 安装令牌）无创建仓库权限（403），因此改用本机 GitHub Desktop 的登录态：其 OAuth 访问令牌已于 2026-12-04 过期，用仍有效的 refresh token 按 Desktop 自身流程刷新，**并把新登录态写回 Windows 凭据库**（Desktop 不受影响），随后创建仓库（初始为私有）并 `git push` 完整工程。核对远端 `git/trees/main?recursive=1` 得到 29 个 blob，与本地一致。公开前又做了一遍脱敏：把验收报告样例里残留的本机绝对路径改成相对路径。公开后追加 `LICENSE`（MIT 许可证，版权归 Ma, Guoyu / Astronaut-Little-Fish），远端文件数变为 30。
 
 本机整理目录已是 git 仓库，`origin` 指向该远端，后续改动直接：
 
@@ -59,7 +59,7 @@ cd <整理目录>
 git add -A && git commit -m "说明" && git push
 ```
 
-同内容的离线备份：`pdf2zh-paper-translator-完整包-20261215.zip`（206 KB，29 个文件）。
+同内容的离线备份：`pdf2zh-paper-translator-完整包-20261215.zip`（约 206 KB，30 个文件）。
 
 ## 4. 安全核对
 

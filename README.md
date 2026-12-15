@@ -2,7 +2,7 @@
 
 把 PDF（或一整个文件夹的 PDF）拖到桌面图标上，自动在原文件旁边生成 `<文件名>-bilingual.pdf`：**原排版一动不动，只在每个正文段落下方加一段浅灰底中文译文**。字体、字号、双栏/单栏、公式、图片、引用编号、参考文献全部原样保留。
 
-这套东西原本散落在桌面和 `pdf2zh-demo` 开发目录里（原工程 1.5 GB）。本仓库是整理后的完整工程：桌面入口、编排层、全部核心源码、图标、版式经验库、验收样例与安装说明，共 29 个文件；虚拟环境、输出成品、缓存与历史备份不入库。详见 `docs/MANIFEST.md`。
+这套东西原本散落在桌面和 `pdf2zh-demo` 开发目录里（原工程 1.5 GB）。本仓库是整理后的完整工程：桌面入口、编排层、全部核心源码、图标、版式经验库、验收样例与安装说明，共 30 个文件；虚拟环境、输出成品、缓存与历史备份不入库。详见 `docs/MANIFEST.md`。
 
 ---
 
@@ -48,6 +48,7 @@
 | `docs/paper-layout-cases.md` | 版式情况库：六大模板家族、结构性情形清单、验收口径、缺口优先级 |
 | `docs/WORKLOG.md` | 项目做过的工作整理（按开发线索梳理） |
 | `docs/MANIFEST.md` | 完整文件清单与排除项说明 |
+| `LICENSE` | MIT 开源许可证 |
 | `samples/` | 三份真实产出的验收 / 质检报告样例 |
 
 辅助工具：`audit_compare.py`（逐页体检）、`diff_review.py`（原文↔成品页映射 + 拼对照图）、`prefetch_translations.py`（预取译文落缓存）、`run_pdf2zh.py`（pdf2zh 底层 API 入口）、`make_sentence_bilingual.py`（逐句交错对照，另一套排版实验）。
@@ -110,7 +111,7 @@ venv313\Scripts\python.exe final_check.py 原文.pdf 成品.pdf --outdir output 
 
 图标 `pdf-translate.ico` 与其文本形式 `assets/pdf-translate.ico.base64` 都已入库；`make_shortcuts.py` 已改为图标可选，缺图标时快捷方式用系统默认图标。
 
-其余 29 个文件（含 `make_fidelity.py` 166 KB、`make_doc2x_style.py` 61 KB、`final_check.py` 34.6 KB 等大模块、`samples/` 与文档）全部在仓库里，`git clone` 后按第三节安装即可复现。
+其余 30 个文件（含 `make_fidelity.py` 166 KB、`make_doc2x_style.py` 61 KB、`final_check.py` 34.6 KB 等大模块、`samples/` 与文档）全部在仓库里，`git clone` 后按第三节安装即可复现。
 
 ---
 
@@ -118,4 +119,5 @@ venv313\Scripts\python.exe final_check.py 原文.pdf 成品.pdf --outdir output 
 
 - 不含任何 API key、账号凭据、个人隐私文件；`ai-config.json` 只是空值模板。
 - 源码里读取本机 `~/.dsh/.credentials.yaml` 的逻辑属于「运行时发现凭据」，不携带凭据内容。
-- 本项目为个人研究/自用工具，第三方依赖各自遵循其原始许可。
+- 本仓库代码以 **MIT 许可证**开源（见 `LICENSE`）：可自由使用、修改、商用，只需保留版权和许可声明，且不提供任何担保。
+- 第三方依赖各自遵循其原始许可。可选的 `pdf2zh` 未随仓库分发；若自行安装并启用相关辅助脚本，需另行遵守该项目自身的许可条款。
