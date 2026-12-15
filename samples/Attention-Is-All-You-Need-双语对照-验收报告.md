@@ -39,4 +39,4 @@
 
 ## 总判定：PASS
 
-- 缩略图：C:\Users\Automation_TC1\WorkBuddy\2026-12-11-09-23-19\pdf2zh-demo\output\Attention-Is-All-You-Need-双语对照-FINAL-thumbs
+- 缩略图：`output/Attention-Is-All-You-Need-双语对照-FINAL-thumbs`（相对引擎目录）

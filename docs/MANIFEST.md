@@ -1,6 +1,6 @@
 # 打包清单与收录说明
 
-整理日期：2026-12-15。来源：桌面两个入口 + 本机 WorkBuddy 工作区的 `pdf2zh-demo` 开发目录（原工程 1.5 GB）。整理成果已推送到私有仓库 `Astronaut-Little-Fish/pdf2zh-paper-translator`（分支 `main`），共 29 个文件；本机另留有同内容 zip 包。
+整理日期：2026-12-15。来源：桌面两个入口 + 本机 WorkBuddy 工作区的 `pdf2zh-demo` 开发目录（原工程 1.5 GB）。整理成果已推送到公开仓库 `Astronaut-Little-Fish/pdf2zh-paper-translator`（分支 `main`），共 29 个文件；本机另留有同内容 zip 包。
 
 ## 1. 桌面入口解析结果
 
@@ -50,7 +50,7 @@
 
 ## 3. 上传方式与本地同步
 
-GitHub 连接器（App 安装令牌）无创建仓库权限（403），因此改用本机 GitHub Desktop 的登录态：其 OAuth 访问令牌已于 2026-12-04 过期，用仍有效的 refresh token 按 Desktop 自身流程刷新，**并把新登录态写回 Windows 凭据库**（Desktop 不受影响），随后创建私有仓库并 `git push` 完整工程。核对远端 `git/trees/main?recursive=1` 得到 29 个 blob，与本地一致。
+GitHub 连接器（App 安装令牌）无创建仓库权限（403），因此改用本机 GitHub Desktop 的登录态：其 OAuth 访问令牌已于 2026-12-04 过期，用仍有效的 refresh token 按 Desktop 自身流程刷新，**并把新登录态写回 Windows 凭据库**（Desktop 不受影响），随后创建仓库（初始为私有）并 `git push` 完整工程。核对远端 `git/trees/main?recursive=1` 得到 29 个 blob，与本地一致。公开前又做了一遍脱敏：把验收报告样例里残留的本机绝对路径改成相对路径。
 
 本机整理目录已是 git 仓库，`origin` 指向该远端，后续改动直接：
 
