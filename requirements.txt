@@ -1,0 +1,9 @@
+# 核心依赖（保真排版 / 验收 / 快捷方式生成）
+pymupdf>=1.24
+pillow>=10.0
+pylnk3>=0.4.2
+
+# 可选：只在 run_pdf2zh.py、make_sentence_bilingual.py 等辅助脚本中用到。
+# 原工程本地装的是 pdf2zh-1.9.11-py3-none-any.whl，该 wheel 不随仓库分发。
+# 需要这两个辅助脚本时再取消下面一行注释：
+# pdf2zh==1.9.11

@@ -1,0 +1,49 @@
+# Python / 虚拟环境
+venv313/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 运行产物：成品 PDF、预览图、缩略图、报告
+output/
+*-bilingual.pdf
+*-preview.png
+*-thumbs/
+*.pdf
+!docs/*.pdf
+*.png
+*.jpg
+*.jpeg
+
+# 翻译缓存 / 精译缓存（体积大且含本机数据）
+premium-cache.json
+translation-cache*.json
+*.sentence-cache.json
+
+# 开发过程的历史备份
+*.bak
+*.bak-*
+*.bak-????????-????
+_droptest/
+_regress*.sh
+_fonttest*
+compare-*.png
+preview-bilingual.png
+
+# 本地大二进制与安装器（不入库）
+vc_redist.x64.exe
+*.whl
+*.lnk
+
+# 密钥与本机配置
+.dsh/
+*.credentials.yaml
+.env
+ai-config.local.json
+
+# Windows / 编辑器
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

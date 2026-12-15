@@ -1,0 +1,7 @@
+{
+  "_hint": "填 PDF2ZH_LLM_KEY 即走 DeepSeek 官方 API（与 DeepSeek Harness 的 deepseek-official 同一端点）；也可在 Harness 的 Web Models 页面写入 DEEPSEEK_API_KEY，本工程会自动从 ~/.dsh/.credentials.yaml 发现，无需改此文件。",
+  "PDF2ZH_LLM_KEY": "",
+  "PDF2ZH_LLM_BASE": "https://api.deepseek.com/v1",
+  "PDF2ZH_LLM_MODEL": "deepseek-chat",
+  "PDF2ZH_LLM_CONCURRENCY": "8"
+}
