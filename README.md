@@ -2,7 +2,7 @@
 
 把 PDF（或一整个文件夹的 PDF）拖到桌面图标上，自动在原文件旁边生成 `<文件名>-bilingual.pdf`：**原排版一动不动，只在每个正文段落下方加一段浅灰底中文译文**。字体、字号、双栏/单栏、公式、图片、引用编号、参考文献全部原样保留。
 
-这套东西原本散落在桌面和 `pdf2zh-demo` 开发目录里（原工程 1.5 GB）。本仓库是整理后的**工程说明 + 桌面入口 + 编排层 + 安装脚本 + 版式经验库**；体积较大的核心引擎模块、图标与验收样例收在同结构的**本地完整包**（zip / 本地 git 仓库）里，两者路径一致，合并即可还原整套工程。详见 `docs/MANIFEST.md`。
+这套东西原本散落在桌面和 `pdf2zh-demo` 开发目录里（原工程 1.5 GB）。本仓库是整理后的完整工程：桌面入口、编排层、全部核心源码、图标、版式经验库、验收样例与安装说明，共 29 个文件；虚拟环境、输出成品、缓存与历史备份不入库。详见 `docs/MANIFEST.md`。
 
 ---
 
@@ -48,7 +48,7 @@
 | `docs/paper-layout-cases.md` | 版式情况库：六大模板家族、结构性情形清单、验收口径、缺口优先级 |
 | `docs/WORKLOG.md` | 项目做过的工作整理（按开发线索梳理） |
 | `docs/MANIFEST.md` | 完整文件清单与排除项说明 |
-| `samples/`（本地完整包） | 三份真实产出的验收 / 质检报告样例 |
+| `samples/` | 三份真实产出的验收 / 质检报告样例 |
 
 辅助工具：`audit_compare.py`（逐页体检）、`diff_review.py`（原文↔成品页映射 + 拼对照图）、`prefetch_translations.py`（预取译文落缓存）、`run_pdf2zh.py`（pdf2zh 底层 API 入口）、`make_sentence_bilingual.py`（逐句交错对照，另一套排版实验）。
 
@@ -56,7 +56,7 @@
 
 ## 三、安装（Windows）
 
-1. 装 Python 3.13，把本仓库放到一个**不带空格、路径稳定**的目录。
+1. 装 Python 3.13，把本仓库 clone 到一个**不带空格、路径稳定**的目录。
 2. 双击 `setup.bat`（或手工执行下面几行）：
 
 ```bat
@@ -65,8 +65,7 @@ venv313\Scripts\python.exe -m pip install -r requirements.txt
 venv313\Scripts\python.exe make_shortcuts.py --install
 ```
 
-3. `setup.bat` 还会：可选地从 `assets/pdf-translate.ico.base64` 还原图标（没有图标资产就用系统默认图标）、把 `desktop/论文拖入翻译.bat` 复制到桌面、注册 `%LOCALAPPDATA%\pdf2zh-engine.txt`。
-   **要真正跑翻译，还需把本地完整包里的核心引擎模块（`make_fidelity.py`、`make_doc2x_style.py`、`final_check.py`、`quality_gate.py` 等）放到本目录**，见 `docs/MANIFEST.md` §3。
+3. `setup.bat` 还会：可选地从 `assets/pdf-translate.ico.base64` 还原图标（仓库里已有 `pdf-translate.ico` 本体，缺图标资产也能用系统默认图标）、把 `desktop/论文拖入翻译.bat` 复制到桌面、注册 `%LOCALAPPDATA%\pdf2zh-engine.txt`。
 4. 运行过一次 `drop_translate.bat` 后，两个桌面入口就都指向当前仓库目录了。
 
 **密钥（可选，但推荐）**：填 `ai-config.json` 里的 `PDF2ZH_LLM_KEY`，或设环境变量 `DEEPSEEK_API_KEY` / `PDF2ZH_LLM_KEY`。默认走 DeepSeek 官方端点 `https://api.deepseek.com/v1`、模型 `deepseek-chat`。代码也支持从 `~/.dsh/.credentials.yaml` 自动发现 Harness 里配置的 key；**这些凭据只在本机读取，绝不入库**。
@@ -109,14 +108,9 @@ venv313\Scripts\python.exe final_check.py 原文.pdf 成品.pdf --outdir output 
 
 `venv313/`（虚拟环境）、`output/`（473 MB 成品 PDF 与缩略图）、`premium-cache.json` 等翻译缓存、`*.bak-*` 历史备份、样例 PDF / 对比 PNG、`vc_redist.x64.exe`、`pdf2zh-*.whl`、桌面 `.lnk`（含本机绝对路径）—— 全部由 `.gitignore` 排除。这些文件留在本地开发目录，不进版本库。
 
-图标 `pdf-translate.ico` 是二进制，不含在本仓库；本地完整包里同时提供图标本体和 `assets/pdf-translate.ico.base64` 文本形式，`setup.bat` 会自动还原。`make_shortcuts.py` 已改为图标可选，缺图标时快捷方式用系统默认图标。
+图标 `pdf-translate.ico` 与其文本形式 `assets/pdf-translate.ico.base64` 都已入库；`make_shortcuts.py` 已改为图标可选，缺图标时快捷方式用系统默认图标。
 
-**本仓库 vs 本地完整包**：GitHub 连接器只能逐文件推送文本，因此远端收录工程说明、桌面入口、编排层、安装脚本与版式经验库；`make_fidelity.py`(166 KB)、`make_doc2x_style.py`(61 KB)、`final_check.py`(34.6 KB) 等 13 个大模块和 `samples/` 在本地完整包里。在本机把完整包目录 push 到该仓库即可补齐：
-
-```bat
-git remote add origin https://github.com/Astronaut-Little-Fish/<仓库名>.git
-git push -u origin main
-```
+其余 29 个文件（含 `make_fidelity.py` 166 KB、`make_doc2x_style.py` 61 KB、`final_check.py` 34.6 KB 等大模块、`samples/` 与文档）全部在仓库里，`git clone` 后按第三节安装即可复现。
 
 ---
 

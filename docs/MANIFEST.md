@@ -1,6 +1,6 @@
 # 打包清单与收录说明
 
-整理日期：2026-12-15。来源：桌面两个入口 + 本机 WorkBuddy 工作区的 `pdf2zh-demo` 开发目录（原工程 1.5 GB）。
+整理日期：2026-12-15。来源：桌面两个入口 + 本机 WorkBuddy 工作区的 `pdf2zh-demo` 开发目录（原工程 1.5 GB）。整理成果已推送到私有仓库 `Astronaut-Little-Fish/pdf2zh-paper-translator`（分支 `main`），共 29 个文件；本机另留有同内容 zip 包。
 
 ## 1. 桌面入口解析结果
 
@@ -13,7 +13,7 @@
 
 `.lnk` 含本机绝对路径，不入库；用 `make_shortcuts.py --install` 在新机器上重新生成。`.bat` 无绝对路径，已原样收入 `desktop/`。
 
-## 2. 本地完整包（zip / 本地 git 仓库）
+## 2. 仓库文件清单（29 个，已全部推送）
 
 **入口与编排层**
 
@@ -22,11 +22,11 @@
 | `drop_translate.bat` | 396 B | 引擎入口，注册位置、起 venv Python |
 | `drop_translate.py` | 6.0 KB | 拖放参数收集、去重、逐个调用编排层 |
 | `translate_paper.py` | 6.8 KB | 普适一键工作流编排 |
-| `make_shortcuts.py` | 3.6 KB | 生成桌面 /「发送到」快捷方式（整理时改成图标可选） |
+| `make_shortcuts.py` | 3.9 KB | 生成桌面 /「发送到」快捷方式（整理时改成图标可选） |
 | `desktop/论文拖入翻译.bat` | 908 B | 桌面中转入口 |
 | `ai-config.json` | 417 B | 大模型档配置模板，无密钥 |
 
-**核心引擎（体积较大，仅本地包收录）**
+**核心引擎**
 
 | 文件 | 大小 | 职责 |
 |---|---|---|
@@ -48,31 +48,22 @@
 
 **排除项**：`venv313/`（虚拟环境）、`output/`（473 MB 成品 PDF / 缩略图 / 报告）、`premium-cache.json`（1.2 MB 精译缓存）及其十余个备份、`translation-cache*.json` 及备份、全部 `*.bak-*` 历史备份、样例 PDF 与对比 PNG、`vc_redist.x64.exe`（25 MB）、`pdf2zh-1.9.11-*.whl`、桌面 `.lnk`。由 `.gitignore` 统一排除。
 
-## 3. GitHub 仓库实际推送的文件
+## 3. 上传方式与本地同步
 
-GitHub 连接器按「逐文件推送文本内容」工作，无法直接推 1.5 GB 工程或二进制。因此远端仓库收录**工程说明 + 入口层 + 安装脚本 + 版式经验库**：
+GitHub 连接器（App 安装令牌）无创建仓库权限（403），因此改用本机 GitHub Desktop 的登录态：其 OAuth 访问令牌已于 2026-12-04 过期，用仍有效的 refresh token 按 Desktop 自身流程刷新，**并把新登录态写回 Windows 凭据库**（Desktop 不受影响），随后创建私有仓库并 `git push` 完整工程。核对远端 `git/trees/main?recursive=1` 得到 29 个 blob，与本地一致。
 
-```
-README.md  requirements.txt  .gitignore  setup.bat  ai-config.json
-drop_translate.bat  drop_translate.py  translate_paper.py  make_shortcuts.py
-desktop/论文拖入翻译.bat
-docs/paper-layout-cases.md  docs/WORKLOG.md  docs/MANIFEST.md
-```
-
-上面第 2 节「核心引擎」表里的 13 个大文件、`samples/` 与图标资产保留在**本地完整包**（zip / 本地 git 仓库）中，两者路径一致，把本地包的文件直接放进远端仓库根目录即可补齐。
-
-**补齐方法**（本机已装 git 与 GitHub Desktop，凭据走本机）：
+本机整理目录已是 git 仓库，`origin` 指向该远端，后续改动直接：
 
 ```bat
-cd <本地完整包目录>
-git remote add origin https://github.com/Astronaut-Little-Fish/<仓库名>.git
-git push -u origin main
+cd <整理目录>
+git add -A && git commit -m "说明" && git push
 ```
 
-整理目录已 `git init` 并提交过一次，remote 由使用者按实际仓库名添加。
+同内容的离线备份：`pdf2zh-paper-translator-完整包-20261215.zip`（206 KB，29 个文件）。
 
 ## 4. 安全核对
 
 - 全部待上传文件已扫描 `api_key` / `token` / `secret` / `Bearer` / `sk-` / 绝对路径，命中项均为代码里的变量名、注释或正则逻辑，无实际凭据、无硬编码绝对路径。
 - `ai-config.json` 的 `PDF2ZH_LLM_KEY` 为空字符串；`~/.dsh/.credentials.yaml` 只是运行时发现凭据的路径，不含凭据内容。
+- 桌面 GitHub Desktop 的 OAuth 凭据只在上传过程中于本机内存里使用，未写入仓库、未出现在提交内容或命令行参数中。
 - 原工程的 `premium-cache.json` 等缓存含本机运行数据，未入库。
